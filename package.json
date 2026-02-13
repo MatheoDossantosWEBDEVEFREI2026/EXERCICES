@@ -1,0 +1,21 @@
+{
+  "name": "exercices-1",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MatheoDossantosWEBDEVEFREI2026/EXERCICES.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MatheoDossantosWEBDEVEFREI2026/EXERCICES/issues"
+  },
+  "homepage": "https://github.com/MatheoDossantosWEBDEVEFREI2026/EXERCICES#readme"
+}

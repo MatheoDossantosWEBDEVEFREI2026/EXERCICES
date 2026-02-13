@@ -2,6 +2,9 @@
 // TP JAVASCRIPT - RAPPELS POUR REACT
 // ============================================================================
 
+import fs from 'fs';
+import Car from './Car.js';
+
 console.log("=== TP JAVASCRIPT - EXERCICES 1 À 8 ===\n");
 
 // ============================================================================
@@ -14,7 +17,13 @@ console.log("=== TP JAVASCRIPT - EXERCICES 1 À 8 ===\n");
 
 console.log("=== 1. Lecture et manipulation de fichiers JSON ===");
 
+const rawData = fs.readFileSync('./voitures.json', 'utf8');
+console.log("Données brutes (string) :", rawData);
 
+const carsData = JSON.parse(rawData);
+console.log("Données parsées (objet) :", carsData);
+const stringifiedData = JSON.stringify(carsData, null, 2);
+console.log("Données stringifiées :", stringifiedData);
 
 // Affichage des différentes représentations des données
 
@@ -32,6 +41,10 @@ console.log("=== 1. Lecture et manipulation de fichiers JSON ===");
 
 console.log("\n=== 2. Création et import de classe ===");
 
+const myCar = new Car(1, "Test Model", "John", "Doe", 30, 200);
+myCar.printEssentialCarInfos();
+Car.sayHello();
+
 
 // ============================================================================
 // 3. TRANSFORMATION DE DONNÉES
@@ -39,6 +52,19 @@ console.log("\n=== 2. Création et import de classe ===");
 // Énoncé : À partir des données du JSON, créez un tableau d'instances de Car
 
 console.log("\n=== 3. Transformation de données ===");
+
+const cars = carsData.map(carData => {
+    return new Car(
+        carData.id,
+        carData.modele.nom,
+        carData.proprietaire.prenom,
+        carData.proprietaire.nom,
+        carData.proprietaire.age,
+        carData.modele.vitesse_de_pointe_kmH
+    );
+});
+
+console.log("Tableau d'instances de Car :", cars);
 
 // ============================================================================
 // 4. UTILISATION DES MÉTHODES DE TABLEAUX
@@ -49,12 +75,23 @@ console.log("\n=== 3. Transformation de données ===");
 console.log("\n=== 4. Utilisation des méthodes de tableaux ===");
 
 // 4.1. Afficher les informations de chaque voiture de votre tableaux de voitures
+console.log("--- 4.1. Affichage des voitures ---");
+cars.forEach(car => car.printEssentialCarInfos());
 
 // 4.2. Récupérer dans le tableau la voiture du modèle Clio
+console.log("--- 4.2. Recherche de la Clio ---");
+const clio = cars.find(car => car.model.name === "Clio");
+console.log("Voiture Clio trouvée :", clio);
 
 // 4.3. Calculer la somme des ages disponibles des propriétaires
+console.log("--- 4.3. Somme des âges ---");
+const totalAge = cars.reduce((sum, car) => sum + (car.owner.age || 0), 0);
+console.log("Somme des âges des propriétaires :", totalAge);
 
 // 4.4. Calculer la vitesse de pointe moyenne sur toutes les voitures répertoriées
+console.log("--- 4.4. Vitesse moyenne ---");
+const averageSpeed = cars.reduce((sum, car) => sum + (car.model.topSpeed || 0), 0) / cars.length;
+console.log("Vitesse moyenne :", averageSpeed.toFixed(2), "km/h");
 
 // ============================================================================
 // 5. DESTRUCTURATION
@@ -67,20 +104,38 @@ console.log("\n=== 5. Destructuration ===");
 // 5.1. 
 // On veut abandonner la représentation par tableau qui n'est pas forcément pratique
 // On va destructurer le tableau en 3 objets cars distincts : clioCar, alpineCar et ferrariCar
+console.log("--- 5.1. Destructuration de tableau ---");
+const [clioCar, alpineCar, ferrariCar] = cars;
+console.log("Clio:", clioCar?.model?.name);
+console.log("Alpine:", alpineCar?.model?.name);
+console.log("Ferrari:", ferrariCar?.model?.name);
 
 
 // 5.2. De même pour une manipulation plus simple nous voulons avoir à disposition, 
 // le prénom, nom et l'âge du conducteur de la Alpine directement sous forme de variable.
+console.log("--- 5.2. Destructuration d'objet imbriqué ---");
+const { owner: { firstName: alpineOwnerFirstName, lastName: alpineOwnerLastName, age: alpineOwnerAge } } = alpineCar;
+console.log(`Conducteur Alpine: ${alpineOwnerFirstName} ${alpineOwnerLastName}, ${alpineOwnerAge} ans`);
 
 
 // 5.3. Je souhaiterais avoir une fonction qui simplement prend un objet owner et m'affiche ses informations.
 // Je dois être capable dans cette fonction de pouvoir manipuler les différents champs de l'objet, 
 // sans faire appel à l'objet initial.
+console.log("--- 5.3. Destructuration dans les paramètres de fonction ---");
+const displayOwner = ({ firstName, lastName, age }) => {
+    console.log(`Owner: ${firstName} ${lastName}, Age: ${age}`);
+};
+displayOwner(alpineCar.owner);
 
 
 // 5.4. Similaire à la précédente question je voudrais avoir une fonction qui me permette de 
 // manipuler toutes les informations d'une voiture sans avoir besoin de faire appel à l'objet passé.
 // Vous pouvez prendre l'exemple de la voiture 103 et afficher ses informations sans appeler l'objet d'origine.
+console.log("--- 5.4. Destructuration complète de voiture ---");
+const displayCarDetails = ({ model: { name, topSpeed }, owner: { firstName } }) => {
+    console.log(`Voiture: ${name}, Vitesse max: ${topSpeed}, Propriétaire: ${firstName}`);
+};
+displayCarDetails(ferrariCar);
 
 
 // ============================================================================
@@ -93,9 +148,25 @@ console.log("\n=== 6. Spread Operator ===");
 
 // 6.1. Créez un nouveau tableau "voitures" et affectez lui le précédent tableau cars.
 // Modifiez le tableau "voitures". Affichez ensuite le tableau voitures et cars, que constatez-vous ?
+console.log("--- 6.1. Assignation par référence ---");
+const voitures = cars;
+console.log("Modification de voitures[0] (Clio -> Clio Modified)");
+// Attention, ici on modifie l'objet à l'intérieur du tableau, ce qui affecte tout le monde de toute façon.
+// Mais la question porte sur le tableau lui-même. Si je fais voitures.push, cars sera affecté.
+voitures.push("Test");
+console.log("Longueur cars:", cars.length);
+console.log("Longueur voitures:", voitures.length);
+// Nettoyage pour la suite
+cars.pop();
 
 // 6.2. Créez une copie d'une tablea cars disont "automobiles" mais cette fois-ci en 
 // utilisant une manière qui me permettra d'avoir une copie distincte d'une tableau cars.
+console.log("--- 6.2. Copie avec Spread Operator ---");
+const automobiles = [...cars];
+automobiles.push("Nouvelle Voiture");
+console.log("Après ajout dans automobiles :");
+console.log("Longueur cars:", cars.length);
+console.log("Longueur automobiles:", automobiles.length);
 
 // ============================================================================
 // 7. HIGHER ORDER FUNCTIONS ET FONCTIONS COMME VALEURS
@@ -107,7 +178,15 @@ console.log("\n=== 7. Higher Order Functions et fonctions comme valeurs ===");
 
 // 7.0. Créez une fonction anonyme et affectez la à une variable. Faites de même pour 
 // une arrow function.
-
+console.log("--- 7.0. Fonctions anonymes et arrow functions ---");
+const maFonctionAnonyme = function () {
+    console.log("Je suis une fonction anonyme");
+};
+const monArrowFunction = () => {
+    console.log("Je suis une arrow function");
+};
+maFonctionAnonyme();
+monArrowFunction();
 
 // ============================================================================
 // 7.1. HIGHER ORDER FUNCTION POUR FORMATER LES STRINGS
@@ -118,6 +197,15 @@ console.log("\n=== 7. Higher Order Functions et fonctions comme valeurs ===");
 // des propriétés énumérables d'un objet.
 
 console.log("\n--- 7.1. Higher order function pour formater les strings :");
+const applyStringFormat = (obj, formatter) => {
+    const newObj = { ...obj };
+    for (const [key, value] of Object.entries(newObj)) {
+        if (typeof value === 'string') {
+            newObj[key] = formatter(value);
+        }
+    }
+    return newObj;
+};
 
 // ============================================================================
 // 7.2. FONCTIONS DE TRANSFORMATION DE STRINGS
@@ -126,6 +214,8 @@ console.log("\n--- 7.1. Higher order function pour formater les strings :");
 // transformer tous ses caractères en majuscule et une autre en minuscule.
 
 console.log("\n--- 7.2. Fonctions de transformation :");
+const toUpperCase = (str) => str.toUpperCase();
+const toLowerCase = (str) => str.toLowerCase();
 
 // ============================================================================
 // 7.3. APPLICATION DE LA FONCTION DE FORMATAGE
@@ -135,6 +225,9 @@ console.log("\n--- 7.2. Fonctions de transformation :");
 // l'appliquer sur le propriétaire de la voiture Alpine par exemple. 
 
 console.log("\n--- 7.3. Application de formatage sur un sous-objet :");
+const upperCaseOwner = applyStringFormat(alpineCar.owner, toUpperCase);
+console.log("Owner original :", alpineCar.owner);
+console.log("Owner majuscule :", upperCaseOwner);
 
 // ============================================================================
 // 7.4. APPLICATION SUR UN OBJET COMPLET
@@ -142,7 +235,28 @@ console.log("\n--- 7.3. Application de formatage sur un sous-objet :");
 // Énoncé : Appliquer maintenant cette fonction sur tout l'objet. 
 // Essayez de trouver la manière la plus élégante/simple/réutilisable de le faire
 
-console.log("\n--- 7.4. Application sur un objet complet :");
+console.log("\n--- 7.4. Application sur un objet complet (Recursif) :");
+const applyFormatDeep = (obj, formatter) => {
+    if (typeof obj !== 'object' || obj === null) return obj;
+
+    // Si c'est un tableau
+    if (Array.isArray(obj)) {
+        return obj.map(item => applyFormatDeep(item, formatter));
+    }
+
+    const newObj = { ...obj };
+    for (const [key, value] of Object.entries(newObj)) {
+        if (typeof value === 'string') {
+            newObj[key] = formatter(value);
+        } else if (typeof value === 'object' && value !== null) {
+            newObj[key] = applyFormatDeep(value, formatter);
+        }
+    }
+    return newObj;
+};
+
+const processedCar = applyFormatDeep(alpineCar, toUpperCase);
+console.log("Voiture complète majuscule (copie) :", processedCar);
 
 
 // ============================================================================
@@ -162,7 +276,12 @@ console.log("\n=== EXERCICE 8 : GESTION DES ERREURS ===\n");
 console.log("--- 8.1. Try-Catch basique ---");
 
 function parseCarData(jsonString) {
-   //...
+    try {
+        return JSON.parse(jsonString);
+    } catch (error) {
+        console.error("Erreur de parsing JSON :", error.message);
+        return null;
+    }
 }
 
 // Tests
@@ -183,10 +302,18 @@ console.log("Parsing JSON invalide :", parseCarData(invalidJson));
 console.log("\n--- 8.2. Erreurs personnalisées ---");
 
 // Classe d'erreur personnalisée
-// class CarValidationError ... 
+class CarValidationError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "CarValidationError";
+    }
+}
 
 function validateCar(car) {
-    //...    
+    if (!car.id) throw new CarValidationError("L'id est manquant");
+    if (!car.model) throw new CarValidationError("Le modèle est manquant");
+    if (!car.owner) throw new CarValidationError("Le propriétaire est manquant");
+    return true;
 }
 
 // Tests
@@ -220,11 +347,20 @@ try {
 console.log("\n--- 8.3. Finally et nettoyage de ressources ---");
 
 function loadCarsFromFile(filename) {
-    //...
+    try {
+        const data = fs.readFileSync(filename, 'utf8');
+        const parsed = JSON.parse(data);
+        console.log(`Fichier ${filename} chargé et parsé avec succès.`);
+        return parsed;
+    } catch (error) {
+        console.error(`Erreur lors du chargement de ${filename} :`, error.message);
+    } finally {
+        console.log("Opération de lecture terminée");
+    }
 }
 
 // Tests
-loadCarsFromFile('voitures.json'); // Fichier existant
+loadCarsFromFile('./voitures.json'); // Fichier existant
 loadCarsFromFile('fichier_inexistant.json'); // Fichier inexistant
 
 // ============================================================================
@@ -243,26 +379,51 @@ loadCarsFromFile('fichier_inexistant.json'); // Fichier inexistant
 console.log("\n--- 8.4. Propagation d'erreurs ---");
 
 // Classe d'erreur pour données manquantes
-// class MissingDataError ....
+class MissingDataError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "MissingDataError";
+    }
+}
 
 function calculateAverageSpeed(cars) {
-    // ...
+    if (!Array.isArray(cars)) {
+        throw new TypeError("Le paramètre doit être un tableau");
+    }
+    if (cars.length === 0) return 0;
+
+    let totalSpeed = 0;
+    for (const car of cars) {
+        // Adaptation pour supporter à la fois les objets bruts et les instances de Car
+        const speed = car.model ? car.model.topSpeed : (car.modele ? car.modele.vitesse_de_pointe_kmH : undefined);
+
+        if (speed === undefined || speed === null) {
+            throw new MissingDataError(`Vitesse manquante pour la voiture ID ${car.id}`);
+        }
+        totalSpeed += speed;
+    }
+    return totalSpeed / cars.length;
 }
 
 function safeCalculateAverageSpeed(cars) {
-    // ...
+    try {
+        const avg = calculateAverageSpeed(cars);
+        return { success: true, result: avg };
+    } catch (error) {
+        return { success: false, error: error.message };
+    }
 }
 
 // Exemple de tests (à décommenter)
-// console.log("Calcul avec données valides :", safeCalculateAverageSpeed(cars));
-// console.log("Calcul avec paramètre invalide :", safeCalculateAverageSpeed("pas un tableau"));
-// console.log("Calcul avec tableau vide :", safeCalculateAverageSpeed([]));
+console.log("Calcul avec données valides :", safeCalculateAverageSpeed(cars));
+console.log("Calcul avec paramètre invalide :", safeCalculateAverageSpeed("pas un tableau"));
+console.log("Calcul avec tableau vide :", safeCalculateAverageSpeed([]));
 
-// const carsWithMissingData = [
-//     cars[0],
-//     { id: 999, model: {}, owner: {} } // Voiture sans topSpeed
-// ];
-//console.log("Calcul avec données manquantes :", safeCalculateAverageSpeed(carsWithMissingData));
+const carsWithMissingData = [
+    cars[0],
+    { id: 999, model: {}, owner: {} } // Voiture sans topSpeed
+];
+console.log("Calcul avec données manquantes :", safeCalculateAverageSpeed(carsWithMissingData));
 
 // ============================================================================
 // 8.6. Chaînage d'erreurs et contexte (bonus difficile)
@@ -277,7 +438,48 @@ function safeCalculateAverageSpeed(cars) {
 console.log("\n--- 8.6. Chaînage d'erreurs et contexte ---");
 
 function processCarBatch(carDataArray) {
-    //....
+    const result = {
+        successful: [],
+        failed: []
+    };
+
+    if (!Array.isArray(carDataArray)) {
+        console.error("L'entrée doit être un tableau.");
+        return result;
+    }
+
+    carDataArray.forEach((data, index) => {
+        try {
+            if (typeof data !== 'object' || data === null) {
+                throw new Error("Données invalides (non-objet)");
+            }
+
+            // Validation basique (similaire à validateCar mais adapté aux données brutes)
+            if (!data.id) throw new Error("ID manquant");
+            if (!data.modele && !data.model) throw new Error("Modèle manquant");
+            if (!data.proprietaire && !data.owner) throw new Error("Propriétaire manquant");
+
+            // Creation instance (Mapping)
+            // On gère les deux formats possibles (français du json ou anglais de la classe si déjà transformé)
+            const modelName = data.modele?.nom || data.model?.name;
+            const topSpeed = data.modele?.vitesse_de_pointe_kmH || data.model?.topSpeed || 0;
+            const ownerFirst = data.proprietaire?.prenom || data.owner?.firstName;
+            const ownerLast = data.proprietaire?.nom || data.owner?.lastName || "";
+            const ownerAge = data.proprietaire?.age || data.owner?.age || 0;
+
+            const newCar = new Car(data.id, modelName, ownerFirst, ownerLast, ownerAge, topSpeed);
+            result.successful.push(newCar);
+
+        } catch (error) {
+            result.failed.push({
+                index: index,
+                data: data,
+                error: error.message
+            });
+        }
+    });
+
+    return result;
 }
 
 // Données de test avec plusieurs cas d'erreur
@@ -315,15 +517,15 @@ const batchData = [
 
 // Exemple de tests (à décommenter)
 
-// const result = processCarBatch(batchData);
+const result = processCarBatch(batchData);
 
-// console.log(`\n✅ Voitures traitées avec succès : ${result.successful.length}`);
-// result.successful.forEach((car, i) => {
-//     console.log(`  ${i + 1}. ${car.model.name} (ID: ${car.id})`);
-// });
+console.log(`\n✅ Voitures traitées avec succès : ${result.successful.length}`);
+result.successful.forEach((car, i) => {
+    console.log(`  ${i + 1}. ${car.model.name} (ID: ${car.id})`);
+});
 
-// console.log(`\n❌ Voitures en erreur : ${result.failed.length}`);
-// result.failed.forEach((failure) => {
-//     console.log(`  Index ${failure.index}: ${failure.error}`);
-//     console.log(`    Données : ${JSON.stringify(failure.data)}`);
-// });
+console.log(`\n❌ Voitures en erreur : ${result.failed.length}`);
+result.failed.forEach((failure) => {
+    console.log(`  Index ${failure.index}: ${failure.error}`);
+    console.log(`    Données : ${JSON.stringify(failure.data)}`);
+});

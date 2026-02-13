@@ -1,28 +1,49 @@
-import { type FC } from 'react'
+import { type FC, type JSX } from 'react'
 import './App.css'
+import Header from './components/Header';
+import Section from './components/Section';
+import {CoreConcept} from './components/CoreConcepts';
+import { CORE_CONCEPTS } from './data';
+import React from 'react';
 
 const App: FC = () => {
 
+  /*4.4*/
+  const coreConcepts: JSX.Element[] = CORE_CONCEPTS.map( (el) => 
+    //<CoreConcept title={el.title} description={el.description} image={el.image} /> // solution sans l'optimisation de rendu avec l'utilisation de key 
+    <React.Fragment key={el.title}>
+      <CoreConcept {...el} />
+    </React.Fragment>
+    /**
+     * L'utilisation d'un composant avec un argument key permet à React 
+     * de faire ce qu'on appelle le Diffing, ou Réconciliation en français (voir la partie virtual DOM du cours). 
+     * Grâce à la clé, React ne détruit pas et ne recrée pas tout le DOM à chaque changement ; 
+     * il déplace ou met à jour uniquement ce qui est nécessaire.
+    */
+  )
+
   return (
     <div>
-      <header>
-          <img src="src/assets/react.svg" className="logo react" alt="React logo" />
-          <h1>Bienvenue sur mon app React</h1>
-          <h2>Cette page utilise React</h2>
-        </header>
+      <Header />
       <main>
-        <section>
-          <h2>À propos</h2>
-          <p>Dans cet exercice nous allons jouer avec le principe de composant.</p>
-          <p>Les composants sont très utiles dans le développement web moderne.</p>
+        {/**4.1 Ajout de section avec l'id core-concepts et les balises ul*/}
+        <section id="core-concepts">
+          <ul>
+            {coreConcepts} {/**4.4 */}
+          </ul>
         </section>
-
-        <section>
-          <h2>A la fin de ce cours</h2>
-          <p>Le JSX et les composants n'auront plus aucun secrets pour vous !</p>
-        </section>  
+        {/**4.3 Création de 4 composants CoreConcept avec les données de data.ts*/}
+        <section id="core-concepts">
+          <ul>
+            <CoreConcept {...CORE_CONCEPTS[0]} />
+            <CoreConcept {...CORE_CONCEPTS[1]} />
+            <CoreConcept {...CORE_CONCEPTS[2]} />
+            <CoreConcept {...CORE_CONCEPTS[3]} />
+          </ul>
+        </section>
+        <Section />
       </main>
-    </div>  
+    </div>
   )
 }
 
